@@ -47,16 +47,20 @@ export default function Dashboard() {
       </div>
 
       <div className="dash-grid">
-        <div className="card">
+        <div className="card funnel-card">
           <div className="card-title">Etapas do funil <Link className="small" to="/app/funil">Abrir funil</Link></div>
           <div className="funnel">
-            {STATUSES.map((s) => (
-              <div key={s.key} className="funnel-row">
-                <span className="small strong">{s.label}</span>
-                <div className="funnel-bar"><i style={{ width: `${((d.byStatus[s.key] || 0) / max) * 100}%`, background: s.color }} /></div>
-                <span className="small" style={{ textAlign: 'right' }}>{d.byStatus[s.key] || 0}</span>
-              </div>
-            ))}
+            {STATUSES.map((s) => {
+              const n = d.byStatus[s.key] || 0;
+              const pct = d.totalLeads ? Math.round((n / d.totalLeads) * 100) : 0;
+              return (
+                <Link key={s.key} to="/app/funil" className={`funnel-row${n ? '' : ' empty'}`} style={{ '--c': s.color }}>
+                  <span className="funnel-label"><i />{s.label}</span>
+                  <span className="funnel-num"><b>{num(n)}</b><small>{pct}%</small></span>
+                  <div className="funnel-bar"><i style={{ width: n ? `max(6px, ${(n / max) * 100}%)` : 0 }} /></div>
+                </Link>
+              );
+            })}
           </div>
           <div className="row mt" style={{ gap: 8 }}>
             <Link className="btn btn-light btn-sm" to="/app/campanhas/nova">Nova campanha</Link>
