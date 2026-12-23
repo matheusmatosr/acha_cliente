@@ -5,6 +5,7 @@ const {
   sequelize, User, Lead, LeadEvent, Search, Template, Campaign, Recipient, Setting, Unsubscribe, Account,
 } = require('../models');
 const { verifyToken, requireOwner, publicUser } = require('../services/auth');
+const { deleteAccountData } = require('../services/accounts');
 const { searchesUsed } = require('../services/plan');
 const { handler, httpError, isEmail, DAY, startOfDaySP } = require('../services/util');
 
@@ -98,11 +99,7 @@ router.get('/export', requireOwner, handler(async (req, res) => {
 // LGPD: excluir a conta e todos os dados.
 router.delete('/', requireOwner, handler(async (req, res) => {
   if (req.user.isAdmin) throw httpError(400, 'A conta do administrador não pode ser excluída por aqui.');
-  const where = { accountId: req.account.id };
-  await sequelize.transaction(async (transaction) => {
-    for (const M of [Recipient, Campaign, LeadEvent, Lead, Search, Template, Unsubscribe, Setting, User]) await M.destroy({ where, transaction });
-    await Account.destroy({ where: { id: req.account.id }, transaction });
-  });
+  await deleteAccountData(req.account.id);
   res.status(204).end();
 }));
 

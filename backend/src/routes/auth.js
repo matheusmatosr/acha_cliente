@@ -2,7 +2,7 @@ const router = require('express').Router();
 const bcrypt = require('bcryptjs');
 const { OAuth2Client } = require('google-auth-library');
 const { User, Account } = require('../models');
-const { createAccount } = require('../services/accounts');
+const { createAccount, accessError } = require('../services/accounts');
 const { signToken, verifyToken, publicUser } = require('../services/auth');
 const { getPlan, searchesUsed } = require('../services/plan');
 const { handler, httpError, isEmail } = require('../services/util');
@@ -24,8 +24,9 @@ router.post('/register', handler(async (req, res) => {
   if (!name || !isEmail(email)) throw httpError(400, 'Informe nome e um e-mail válido.');
   if (password.length < 6) throw httpError(400, 'A senha precisa de pelo menos 6 caracteres.');
   if (await User.findOne({ where: { email } })) throw httpError(409, 'Este e-mail já tem conta. Faça login.');
-  const { account, user } = await createAccount({ name, email, password: await bcrypt.hash(password, 10) });
-  res.status(201).json(session(user, account));
+  // Conta nova fica pendente até o administrador liberar.
+  await createAccount({ name, email, password: await bcrypt.hash(password, 10), status: 'pendente' });
+  res.status(201).json({ pending: true, message: accessError({}, { status: 'pendente' }) });
 }));
 
 router.post('/login', handler(async (req, res) => {
@@ -34,6 +35,8 @@ router.post('/login', handler(async (req, res) => {
   if (!user || !user.password || !(await bcrypt.compare(String(req.body.password || ''), user.password))) {
     throw httpError(401, 'E-mail ou senha inválidos.');
   }
+  const blocked = accessError(user, user.Account);
+  if (blocked) throw httpError(403, blocked);
   await user.update({ lastLoginAt: new Date() });
   res.json(session(user, user.Account));
 }));
@@ -50,10 +53,12 @@ router.post('/google', handler(async (req, res) => {
   const email = payload.email.toLowerCase();
   let user = await User.findOne({ where: { email }, include: [Account] });
   if (!user) {
-    const created = await createAccount({ name: payload.name || email.split('@')[0], email, googleId: payload.sub });
+    const created = await createAccount({ name: payload.name || email.split('@')[0], email, googleId: payload.sub, status: 'pendente' });
     user = created.user;
     user.Account = created.account;
   } else if (!user.googleId) await user.update({ googleId: payload.sub });
+  const blocked = accessError(user, user.Account);
+  if (blocked) throw httpError(403, blocked);
   await user.update({ lastLoginAt: new Date() });
   res.json(session(user, user.Account));
 }));

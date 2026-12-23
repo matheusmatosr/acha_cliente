@@ -29,6 +29,7 @@ const runScheduled = async () => {
     const wait = search.auto === 'weekly' ? 7 * DAY : DAY;
     if (search.lastRunAt && now - new Date(search.lastRunAt) < wait - 10 * 60000) continue;
     const account = await refreshAccount(await Account.findByPk(search.accountId));
+    if (account.status !== 'ativo') continue;
     const plan = getPlan(account);
     // Plano caiu: reduz ou desliga o agendamento.
     if (plan.scheduled === 'none' || (search.auto === 'daily' && plan.scheduled !== 'daily')) {

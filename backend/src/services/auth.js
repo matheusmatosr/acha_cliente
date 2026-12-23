@@ -1,6 +1,7 @@
 const jwt = require('jsonwebtoken');
 const { User, Account } = require('../models');
 const { refreshAccount, getPlan } = require('./plan');
+const { accessError } = require('./accounts');
 
 exports.signToken = (user) => jwt.sign({ id: user.id, accountId: user.accountId }, process.env.JWT_SECRET, { expiresIn: '7d' });
 
@@ -15,6 +16,9 @@ exports.verifyToken = async (req, res, next) => {
   try {
     const user = await User.findByPk(payload.id, { include: [Account] });
     if (!user || !user.Account) return res.status(401).json({ error: 'Sessão expirada. Entre novamente.' });
+    // Conta pendente ou bloqueada perde a sessão na hora.
+    const blocked = accessError(user, user.Account);
+    if (blocked) return res.status(401).json({ error: blocked });
     await refreshAccount(user.Account);
     req.user = user;
     req.account = user.Account;

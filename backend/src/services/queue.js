@@ -21,6 +21,8 @@ const processCampaign = async (campaign, { force = false } = {}) => {
   if (!force && elapsed < intervalMs) return { campaignId: campaign.id, skipped: 'aguardando intervalo' };
 
   const account = await refreshAccount(await Account.findByPk(campaign.accountId));
+  // Conta bloqueada ou pendente não envia.
+  if (account.status !== 'ativo') return { campaignId: campaign.id, skipped: 'conta sem acesso' };
   const plan = getPlan(account);
   const settings = await Setting.findOne({ where: { accountId: account.id } });
   if (!hasSmtp(settings)) {

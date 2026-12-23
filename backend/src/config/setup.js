@@ -33,7 +33,7 @@ module.exports = async function setupDatabase() {
       }));
     }
     // Conta do admin sempre no maior plano.
-    await Account.update({ plan: 'equipe', planExpiresAt: new Date('2099-12-31') }, { where: { id: admin.accountId } });
+    await Account.update({ plan: 'equipe', planExpiresAt: new Date('2099-12-31'), status: 'ativo' }, { where: { id: admin.accountId } });
     // ADMIN_PASSWORD só vale na criação; depois a senha é a definida no perfil.
     if (!admin.isAdmin) await admin.update({ isAdmin: true });
   }

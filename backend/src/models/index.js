@@ -9,6 +9,7 @@ const Account = sequelize.define('Account', {
   planExpiresAt: DataTypes.DATE,
   searchesUsed: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
   searchesPeriod: DataTypes.STRING, // AAAA-MM do contador de buscas
+  status: { type: DataTypes.STRING, allowNull: false, defaultValue: 'ativo' }, // pendente | ativo | bloqueado
 });
 
 const User = sequelize.define('User', {

@@ -21,6 +21,7 @@ export async function api(path, { method = 'GET', body, raw } = {}) {
   if (!res.ok) {
     if (res.status === 401 && token) {
       setToken(null);
+      sessionStorage.setItem('acha_msg', data.error || '');
       if (location.pathname.startsWith('/app')) location.href = '/entrar';
     }
     const err = new Error(data.error || 'Algo deu errado. Tente novamente.');

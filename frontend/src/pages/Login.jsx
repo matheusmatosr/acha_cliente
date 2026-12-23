@@ -10,7 +10,7 @@ export default function Login() {
   const { applySession } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState({ email: '', password: '' });
-  const [error, setError] = useState('');
+  const [error, setError] = useState(() => { const m = sessionStorage.getItem('acha_msg') || ''; sessionStorage.removeItem('acha_msg'); return m; });
   const [busy, setBusy] = useState(false);
 
   const submit = async (e) => {
@@ -45,7 +45,7 @@ export default function Login() {
             <label className="field"><span>Senha</span><input className="input" type="password" required autoComplete="current-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} /></label>
             <button className="btn btn-primary btn-block btn-lg" disabled={busy}>{busy && <span className="spinner" />}Entrar</button>
           </form>
-          <p className="center small mt">Ainda não tem conta? <Link to="/criar-conta">Criar conta grátis</Link></p>
+          <p className="center small mt">Ainda não tem conta? <Link to="/criar-conta">Criar conta</Link></p>
           <p className="center tiny muted">Ao continuar você concorda com os <Link to="/termos">Termos de Uso</Link> e a <Link to="/privacidade">Política de Privacidade</Link>.</p>
         </div>
       </main>

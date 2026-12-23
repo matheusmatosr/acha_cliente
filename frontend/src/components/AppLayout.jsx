@@ -2,6 +2,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Logo from './Logo';
 import { useAuth } from '../lib/auth';
+import { api } from '../lib/api';
 import { LayoutDashboard, Radar, History, KanbanSquare, Mail, MessageCircle, FileText, Users, Gem, Settings, Wrench, LogOut, Menu, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 
 const NAV = [
@@ -28,6 +29,9 @@ export default function AppLayout() {
   const location = useLocation();
   const navigate = useNavigate();
   useEffect(() => setOpen(false), [location.pathname]);
+  const [pending, setPending] = useState(0);
+  // Admin: atualiza o contador de cadastros pendentes a cada troca de página.
+  useEffect(() => { if (user?.isAdmin) api('/admin/pending').then((r) => setPending(r.count)).catch(() => {}); }, [location.pathname, user?.isAdmin]);
 
   const limit = account?.limits?.searchesPerMonth || 1;
   const used = account?.searchesUsed || 0;
@@ -42,7 +46,7 @@ export default function AppLayout() {
           {NAV.map((n) => (n.group
             ? <div key={n.group} className="group">{n.group}</div>
             : <NavLink key={n.to} to={n.to} end={n.end} title={collapsed ? n.label : undefined}><span className="i"><n.icon size={18} /></span><span className="lbl">{n.label}</span></NavLink>))}
-          {user?.isAdmin && <NavLink to="/app/admin" title={collapsed ? 'Administração' : undefined}><span className="i"><Wrench size={18} /></span><span className="lbl">Administração</span></NavLink>}
+          {user?.isAdmin && <NavLink to="/app/admin" title={collapsed ? 'Administração' : undefined}><span className="i"><Wrench size={18} /></span><span className="lbl">Administração</span>{pending > 0 && <span className="nav-count">{pending}</span>}</NavLink>}
         </nav>
         <div className="side-foot">
           <NavLink to="/app/plano" className="usage-mini" title={`Buscas do mês: ${used} de ${limit}`}>{used}/{limit}</NavLink>

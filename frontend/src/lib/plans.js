@@ -1,5 +1,7 @@
 // Espelho dos planos do backend, para as páginas públicas.
 export const ANNUAL_DISCOUNT = 0.2;
+// WhatsApp do administrador para pedidos de plano (DDI + DDD + número).
+export const SUPPORT_WHATSAPP = '5527992260682';
 export const annualPrice = (plan) => Math.round(plan.price * 12 * (1 - ANNUAL_DISCOUNT));
 
 export const PLANS = [

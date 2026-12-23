@@ -1,4 +1,4 @@
-const { sequelize, Account, User, Setting, Template } = require('../models');
+const { sequelize, Account, User, Setting, Template, Lead, LeadEvent, Search, Campaign, Recipient, Unsubscribe } = require('../models');
 
 const DEFAULT_OFFER = 'soluções para pequenos negócios';
 
@@ -29,10 +29,25 @@ Se fizer sentido para a {nome}, me responda com um "pode mandar" que envio os de
 ];
 
 // Cria a conta, o dono, as configurações e os modelos iniciais.
-exports.createAccount = async ({ name, email, password, googleId, accountName }) => sequelize.transaction(async (transaction) => {
-  const account = await Account.create({ name: accountName || name, plan: 'free' }, { transaction });
+exports.createAccount = async ({ name, email, password, googleId, accountName, status = 'ativo' }) => sequelize.transaction(async (transaction) => {
+  const account = await Account.create({ name: accountName || name, plan: 'free', status }, { transaction });
   const user = await User.create({ accountId: account.id, name, email, password, googleId, role: 'owner' }, { transaction });
   await Setting.create({ accountId: account.id, senderName: name, offerDescription: DEFAULT_OFFER }, { transaction });
   await Template.bulkCreate(DEFAULT_TEMPLATES.map((t) => ({ ...t, accountId: account.id })), { transaction });
   return { account, user };
 });
+
+// Apaga a conta e todos os dados dela.
+exports.deleteAccountData = async (accountId) => sequelize.transaction(async (transaction) => {
+  const where = { accountId };
+  for (const M of [Recipient, Campaign, LeadEvent, Lead, Search, Template, Unsubscribe, Setting, User]) await M.destroy({ where, transaction });
+  await Account.destroy({ where: { id: accountId }, transaction });
+});
+
+// Mensagem para contas sem acesso (null = pode entrar).
+exports.accessError = (user, account) => {
+  if (user.isAdmin || !account || account.status === 'ativo') return null;
+  return account.status === 'bloqueado'
+    ? 'Seu acesso está bloqueado. Fale com o administrador.'
+    : 'Seu cadastro foi recebido e está aguardando liberação. Assim que for liberado, é só entrar com seu e-mail e senha.';
+};

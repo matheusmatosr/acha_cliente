@@ -22,7 +22,7 @@ export default function PlanCards({ cycle, current, onChoose, busy }) {
             <ul>{planItems(p).map((it) => <li key={it} dangerouslySetInnerHTML={{ __html: it }} />)}</ul>
             {onChoose ? (
               <button className={`btn btn-block ${p.featured ? 'btn-primary' : 'btn-dark'}`} disabled={busy} onClick={() => onChoose(p.key)}>
-                {isCurrent ? 'Renovar' : `Escolher ${p.name}`}
+                {isCurrent ? 'Pedir renovação' : `Pedir ${p.name}`}
               </button>
             ) : (
               <Link className={`btn btn-block ${p.featured ? 'btn-primary' : 'btn-dark'}`} to="/criar-conta">{p.price === 0 ? 'Criar conta' : `Começar com ${p.name}`}</Link>
