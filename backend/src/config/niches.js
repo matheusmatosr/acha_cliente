@@ -1,0 +1,41 @@
+// Nichos: filtros do OpenStreetMap (Overpass) e termo de busca do Google.
+const NICHES = [
+  { key: 'barbearia', label: 'Barbearias', google: 'barbearia', osm: ['["shop"="hairdresser"]["name"~"barb",i]', '["shop"="barber"]', '["hairdresser"="barber"]'] },
+  { key: 'salao', label: 'Salões de beleza', google: 'salão de beleza', osm: ['["shop"="hairdresser"]', '["shop"="beauty"]["beauty"!="spa"]'] },
+  { key: 'estetica', label: 'Clínicas de estética', google: 'clínica de estética', osm: ['["shop"="beauty"]', '["amenity"="clinic"]["name"~"est[eé]tica",i]'] },
+  { key: 'manicure', label: 'Manicure e esmalterias', google: 'esmalteria manicure', osm: ['["shop"="beauty"]["beauty"="nails"]', '["shop"="beauty"]["name"~"esmalt|nail|unha",i]'] },
+  { key: 'dentista', label: 'Dentistas', google: 'dentista', osm: ['["amenity"="dentist"]', '["healthcare"="dentist"]'] },
+  { key: 'clinica', label: 'Clínicas médicas', google: 'clínica médica', osm: ['["amenity"="clinic"]', '["amenity"="doctors"]'] },
+  { key: 'psicologo', label: 'Psicólogos', google: 'psicólogo', osm: ['["healthcare"="psychotherapist"]', '["office"="psychologist"]', '["name"~"psic[oó]log",i]["healthcare"]'] },
+  { key: 'fisioterapia', label: 'Fisioterapia', google: 'fisioterapia', osm: ['["healthcare"="physiotherapist"]', '["name"~"fisio",i]["healthcare"]'] },
+  { key: 'farmacia', label: 'Farmácias', google: 'farmácia', osm: ['["amenity"="pharmacy"]'] },
+  { key: 'otica', label: 'Óticas', google: 'ótica', osm: ['["shop"="optician"]'] },
+  { key: 'petshop', label: 'Pet shops', google: 'pet shop', osm: ['["shop"="pet"]', '["shop"="pet_grooming"]'] },
+  { key: 'veterinario', label: 'Veterinários', google: 'clínica veterinária', osm: ['["amenity"="veterinary"]'] },
+  { key: 'academia', label: 'Academias', google: 'academia', osm: ['["leisure"="fitness_centre"]', '["leisure"="sports_centre"]["sport"~"fitness|crossfit",i]'] },
+  { key: 'restaurante', label: 'Restaurantes', google: 'restaurante', osm: ['["amenity"="restaurant"]'] },
+  { key: 'pizzaria', label: 'Pizzarias', google: 'pizzaria', osm: ['["amenity"~"restaurant|fast_food"]["cuisine"~"pizza",i]', '["amenity"~"restaurant|fast_food"]["name"~"pizz",i]'] },
+  { key: 'hamburgueria', label: 'Hamburguerias', google: 'hamburgueria', osm: ['["amenity"~"restaurant|fast_food"]["cuisine"~"burger",i]', '["amenity"~"restaurant|fast_food"]["name"~"burg",i]'] },
+  { key: 'lanchonete', label: 'Lanchonetes', google: 'lanchonete', osm: ['["amenity"="fast_food"]'] },
+  { key: 'cafeteria', label: 'Cafeterias', google: 'cafeteria', osm: ['["amenity"="cafe"]'] },
+  { key: 'padaria', label: 'Padarias', google: 'padaria', osm: ['["shop"="bakery"]'] },
+  { key: 'bar', label: 'Bares', google: 'bar', osm: ['["amenity"="bar"]', '["amenity"="pub"]'] },
+  { key: 'mercado', label: 'Mercados', google: 'supermercado', osm: ['["shop"="supermarket"]', '["shop"="convenience"]'] },
+  { key: 'oficina', label: 'Oficinas mecânicas', google: 'oficina mecânica', osm: ['["shop"="car_repair"]'] },
+  { key: 'autopecas', label: 'Autopeças', google: 'autopeças', osm: ['["shop"="car_parts"]'] },
+  { key: 'lavajato', label: 'Lava-rápidos', google: 'lava rápido', osm: ['["amenity"="car_wash"]'] },
+  { key: 'imobiliaria', label: 'Imobiliárias', google: 'imobiliária', osm: ['["office"="estate_agent"]', '["shop"="estate_agent"]'] },
+  { key: 'contabilidade', label: 'Contabilidades', google: 'escritório de contabilidade', osm: ['["office"="accountant"]'] },
+  { key: 'advocacia', label: 'Escritórios de advocacia', google: 'escritório de advocacia', osm: ['["office"="lawyer"]'] },
+  { key: 'roupas', label: 'Lojas de roupas', google: 'loja de roupas', osm: ['["shop"="clothes"]', '["shop"="boutique"]'] },
+  { key: 'calcados', label: 'Lojas de calçados', google: 'loja de calçados', osm: ['["shop"="shoes"]'] },
+  { key: 'construcao', label: 'Material de construção', google: 'material de construção', osm: ['["shop"="hardware"]', '["shop"="doityourself"]', '["shop"="trade"]'] },
+  { key: 'moveis', label: 'Lojas de móveis', google: 'loja de móveis', osm: ['["shop"="furniture"]'] },
+  { key: 'floricultura', label: 'Floriculturas', google: 'floricultura', osm: ['["shop"="florist"]'] },
+  { key: 'hotel', label: 'Hotéis e pousadas', google: 'hotel pousada', osm: ['["tourism"="hotel"]', '["tourism"="guest_house"]', '["tourism"="hostel"]'] },
+  { key: 'escola', label: 'Escolas e cursos', google: 'escola particular curso', osm: ['["amenity"="language_school"]', '["amenity"="driving_school"]', '["amenity"="school"]["operator:type"="private"]'] },
+];
+
+const findNiche = (key) => NICHES.find((n) => n.key === key);
+
+module.exports = { NICHES, findNiche };
